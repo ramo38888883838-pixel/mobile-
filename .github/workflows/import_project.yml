@@ -1,10 +1,13 @@
 name: Import Unity project
 
+
 on:
   workflow_dispatch:
 
+
 permissions:
   contents: write
+
 
 jobs:
   import:
@@ -14,6 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+
 
       - name: Download and unpack Unity project
         env:
@@ -32,6 +36,7 @@ jobs:
           test -d Packages
           test -d ProjectSettings
 
+
       - name: Commit Unity project
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -40,9 +45,10 @@ jobs:
           git remote set-url origin "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY.git"
           git fetch origin main
           git reset --mixed origin/main
-          git add -f Assets Packages ProjectSettings ProjectVersion.txt .gitignore BUILD_ANDROID_TR.md MOBILE_FILES.txt
+          git add -f Assets Packages ProjectSettings ProjectSettings/ProjectVersion.txt .gitignore BUILD_ANDROID_TR.md MOBILE_FILES.txt
           git add -A
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Add Kola Cikolata Android Unity project" || echo "No changes to commit"
           git push origin HEAD:main
+
