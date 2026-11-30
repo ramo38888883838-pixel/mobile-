@@ -1,10 +1,13 @@
 name: Import Unity project
 
+
 on:
   workflow_dispatch:
 
+
 permissions:
   contents: write
+
 
 jobs:
   import:
@@ -14,6 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+
 
       - name: Download and unpack Unity project
         env:
@@ -30,7 +34,8 @@ jobs:
           test -d Assets
           test -d ProjectSettings
           echo "Unity project copied"
-          find Assets Packages ProjectSettings -maxdepth 1 -type d -print 2>/dev/null | head -20
+          find Assets Packages ProjectSettings -maxdepth 1 -type d -print 2>/dev/null
+
 
       - name: Commit Unity project
         env:
@@ -44,3 +49,4 @@ jobs:
           git commit -m "Add Kola Cikolata Android Unity project" || echo "No changes to commit"
           git remote set-url origin "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY.git"
           git push origin HEAD:main
+
