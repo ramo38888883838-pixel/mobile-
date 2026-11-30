@@ -1,27 +1,74 @@
 name: Import Unity project
+
 on:
+
   workflow_dispatch:
+  
 permissions:
+
   contents: write
+  
 jobs:
+
   import:
+  
     runs-on: ubuntu-latest
+    
     steps:
+    
       - name: Checkout repository
+      
         uses: actions/checkout@v4
+        
       - name: Download and unpack Unity project
+      
         env:
+        
           PROJECT_URL: https://files.manuscdn.com/user_upload_by_module/session_file/310519664091475066/VaikUsDUpUUumurk.gz
+          
         run: |
+        
           set -e
+          
           curl -L --fail --retry 3 "$PROJECT_URL" -o /tmp/project.tar.gz
+          
           mkdir -p /tmp/project
+          
           tar -xzf /tmp/project.tar.gz -C /tmp/project
+          
           cp -a /tmp/project/KolaCikolata_Android_Project/. .
+          
       - name: Commit Unity project
+      
         run: |
+        
           git config user.name "github-actions[bot]"
+          
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          
           git add -A
+          
           git commit -m "Add Kola Cikolata Android Unity project" || echo "No changes to commit"
-          git push
+          
+          git push origin main
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
