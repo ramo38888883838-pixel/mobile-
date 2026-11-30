@@ -1,74 +1,46 @@
 name: Import Unity project
 
 on:
-
   workflow_dispatch:
-  
+
 permissions:
-
   contents: write
-  
+
 jobs:
-
   import:
-  
     runs-on: ubuntu-latest
-    
     steps:
-    
       - name: Checkout repository
-      
         uses: actions/checkout@v4
-        
+        with:
+          persist-credentials: false
+
       - name: Download and unpack Unity project
-      
         env:
-        
           PROJECT_URL: https://files.manuscdn.com/user_upload_by_module/session_file/310519664091475066/VaikUsDUpUUumurk.gz
-          
         run: |
-        
-          set -e
-          
+          set -euxo pipefail
+          rm -rf /tmp/project /tmp/project.tar.gz
           curl -L --fail --retry 3 "$PROJECT_URL" -o /tmp/project.tar.gz
-          
           mkdir -p /tmp/project
-          
           tar -xzf /tmp/project.tar.gz -C /tmp/project
-          
+          test -d /tmp/project/KolaCikolata_Android_Project/Assets
+          test -d /tmp/project/KolaCikolata_Android_Project/ProjectSettings
           cp -a /tmp/project/KolaCikolata_Android_Project/. .
-          
+          test -d Assets
+          test -d ProjectSettings
+          echo "Unity project copied"
+          find Assets Packages ProjectSettings -maxdepth 1 -type d -print 2>/dev/null | head -20
+
       - name: Commit Unity project
-      
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-        
+          set -euxo pipefail
           git config user.name "github-actions[bot]"
-          
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          
           git add -A
-          
+          git status --short | head -40
           git commit -m "Add Kola Cikolata Android Unity project" || echo "No changes to commit"
-          
-          git push origin main
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+          git remote set-url origin "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          git push origin HEAD:main
