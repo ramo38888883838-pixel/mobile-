@@ -1,0 +1,4 @@
+AndroidManifest.xml
+BuildAndroid.cs
+MobileInput.cs
+gradleTemplate.properties
